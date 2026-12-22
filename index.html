@@ -9,6 +9,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="preload" as="image" href="botanical-top.webp" type="image/webp" />
+    <link rel="preload" as="image" href="botanical-bottom.webp" type="image/webp" />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
@@ -19,6 +21,7 @@
           <section class="hero section" id="welcome">
             <div class="hero-media" id="heroMedia">
               <div class="opening-cover" id="openingCover">
+                <span class="botanical botanical-top" aria-hidden="true"></span><span class="botanical botanical-bottom" aria-hidden="true"></span>
                 <p class="opening-kicker">A WEDDING INVITATION</p>
                 <button class="opening-compass" type="button" aria-label="Turn the nautical wheel to open the invitation">
                   <svg class="ship-wheel" viewBox="0 0 300 300" role="img" aria-label="Illustrated brass nautical wheel">
@@ -51,6 +54,7 @@
                 <p class="opening-footer">A new voyage begins with a blessing</p>
               </div>
               <div class="hero-reveal" id="heroReveal" aria-hidden="true" aria-live="polite">
+                <span class="botanical botanical-top" aria-hidden="true"></span><span class="botanical botanical-bottom" aria-hidden="true"></span>
                 <p class="hero-overline">Together with their families</p>
                 <div class="hero-copy">
                   <p class="eyebrow">Invite you to celebrate their wedding</p>
