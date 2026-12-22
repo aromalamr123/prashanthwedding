@@ -51,7 +51,10 @@ button { cursor: pointer; }
 .opening-compass { position: relative; display: flex; width: clamp(230px, 32vw, 305px); flex-direction: column; align-items: center; padding: 0; border: 0; background: transparent; color: #f3ebdc; cursor: pointer; }
 .opening-compass:focus-visible { border-radius: 50%; outline: 2px solid var(--gold-light); outline-offset: 8px; }
 .ship-wheel { display: block; width: 100%; overflow: visible; filter: drop-shadow(0 12px 22px rgba(0,0,0,.38)); transition: transform .9s cubic-bezier(.2,.8,.2,1), filter .2s; }.ship-wheel text { fill: #f0dbab; font: 600 9px var(--sans); letter-spacing: .13em; }.opening-compass:hover .ship-wheel { filter: drop-shadow(0 14px 26px rgba(0,0,0,.48)) brightness(1.08); }
-.hero-media.is-open .ship-wheel { transform: rotate(225deg) scale(.82); }
+.opening-compass { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+.opening-compass.is-turning { cursor: grabbing; }.opening-compass.is-turning .ship-wheel { transition: filter .2s; }
+.hero-media:not(.is-open) .opening-compass:not(.is-turning):not(:focus-visible) .ship-wheel { animation: wheel-hint 4.5s 1.2s ease-in-out infinite; }
+@keyframes wheel-hint { 0%, 55%, 100% { rotate: 0deg; } 67% { rotate: 16deg; } 80% { rotate: -9deg; } 91% { rotate: 4deg; } }
 .wheel-callout { display: block; width: max-content; margin-top: -3px; padding: 8px 12px; border: 1px solid rgba(222,202,158,.65); border-radius: 2px; background: rgba(16,27,35,.83); color: #f3ebdc; font-size: 8px; font-weight: 600; letter-spacing: .16em; }
 .opening-footer { margin: 29px 0 0; color: rgba(244,237,223,.75); font: italic 15px var(--serif); }
 .hero-reveal { position: absolute; z-index: 2; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 28px 18px 30px; opacity: 0; pointer-events: none; text-align: center; transition: opacity .65s ease .24s; }.hero-media.is-open .hero-reveal { opacity: 1; pointer-events: auto; }

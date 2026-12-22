@@ -39,22 +39,96 @@ const updateSoundToggle = () => {
   soundToggle.setAttribute("aria-pressed", String(invitationSong.muted));
 };
 
-openInvitationButton?.addEventListener("click", () => {
-  if (!heroMedia || !openingCover) return;
+const shipWheel = document.querySelector(".ship-wheel");
+const TURN_TO_OPEN = 180; // degrees the wheel must be turned, in either direction
+let wheelAngle = 0;
+let wheelPointer = null;
+let lastPointerAngle = null;
+let invitationOpened = false;
+
+const startSong = () => {
+  if (!invitationSong) return;
+  invitationSong.volume = 0.55;
+  // Phones may only allow sound once the finger lifts, so retry until it starts.
+  const retryEvents = ["pointerup", "touchend", "click", "keydown"];
+  const stopRetrying = () => retryEvents.forEach((name) => document.removeEventListener(name, tryPlay));
+  const tryPlay = () => {
+    if (!invitationSong.paused) { stopRetrying(); return; }
+    invitationSong.play().then(() => { stopRetrying(); updateSoundToggle(); }).catch(updateSoundToggle);
+  };
+  retryEvents.forEach((name) => document.addEventListener(name, tryPlay));
+  tryPlay();
+};
+
+const openInvitation = () => {
+  if (invitationOpened || !heroMedia || !openingCover) return;
+  invitationOpened = true;
+  openInvitationButton.classList.remove("is-turning");
+  if (shipWheel) shipWheel.style.transform = `rotate(${wheelAngle + (wheelAngle < 0 ? -120 : 120)}deg) scale(.82)`;
   heroMedia.classList.add("is-open");
   openingCover.setAttribute("aria-hidden", "true");
   document.querySelector("#heroReveal")?.setAttribute("aria-hidden", "false");
-  openInvitationButton.disabled = true;
-  if (invitationSong) {
-    invitationSong.volume = 0.55;
-    invitationSong.play().then(updateSoundToggle).catch(updateSoundToggle);
-  }
+  startSong();
   window.setTimeout(() => {
     openingCover.remove();
     experience?.classList.add("is-open");
     invitationShell?.classList.add("is-open");
     document.querySelector(".hero-copy h1")?.focus({ preventScroll: true });
   }, 850);
+};
+
+const setWheelAngle = (angle) => {
+  wheelAngle = angle;
+  if (shipWheel) shipWheel.style.transform = `rotate(${angle}deg)`;
+  if (Math.abs(angle) >= TURN_TO_OPEN) openInvitation();
+};
+
+const getPointerAngle = (event) => {
+  const box = shipWheel.getBoundingClientRect();
+  const x = event.clientX - (box.left + box.width / 2);
+  const y = event.clientY - (box.top + box.height / 2);
+  // Too close to the hub for a steady angle.
+  return Math.hypot(x, y) < 14 ? null : (Math.atan2(y, x) * 180) / Math.PI;
+};
+
+openInvitationButton?.addEventListener("pointerdown", (event) => {
+  if (invitationOpened || wheelPointer !== null || event.button !== 0) return;
+  wheelPointer = event.pointerId;
+  lastPointerAngle = getPointerAngle(event);
+  openInvitationButton.setPointerCapture(event.pointerId);
+  openInvitationButton.classList.add("is-turning");
+});
+
+openInvitationButton?.addEventListener("pointermove", (event) => {
+  if (invitationOpened || event.pointerId !== wheelPointer) return;
+  const angle = getPointerAngle(event);
+  if (angle !== null && lastPointerAngle !== null) {
+    const change = ((angle - lastPointerAngle + 540) % 360) - 180;
+    setWheelAngle(wheelAngle + change);
+  }
+  lastPointerAngle = angle;
+});
+
+const releaseWheel = (event) => {
+  if (event.pointerId !== wheelPointer) return;
+  wheelPointer = null;
+  lastPointerAngle = null;
+  if (invitationOpened) return;
+  openInvitationButton.classList.remove("is-turning");
+  setWheelAngle(0); // not turned far enough: swing back
+};
+openInvitationButton?.addEventListener("pointerup", releaseWheel);
+openInvitationButton?.addEventListener("pointercancel", releaseWheel);
+
+// Keyboard: arrow keys turn the wheel; Enter or Space opens it. Taps and mouse clicks do nothing.
+openInvitationButton?.addEventListener("keydown", (event) => {
+  const step = { ArrowRight: 30, ArrowDown: 30, ArrowLeft: -30, ArrowUp: -30 }[event.key];
+  if (!step || invitationOpened) return;
+  event.preventDefault();
+  setWheelAngle(wheelAngle + step);
+});
+openInvitationButton?.addEventListener("click", (event) => {
+  if (event.detail === 0) openInvitation();
 });
 
 soundToggle?.addEventListener("click", () => {
